@@ -16,12 +16,17 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     name: build + test (fedora)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     # Same toolchain as ci.yml: the plugin builds against the DeaDBeeF plugin
     # API headers from RPM Fusion's deadbeef-devel, plus GTK3.
     container: fedora:latest
@@ -42,7 +47,7 @@ jobs:
             gtk3-devel \
             deadbeef-devel
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: cmake configure
         run: cmake -S . -B build -DBUILD_TESTS=ON
@@ -54,7 +59,7 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
       - name: Upload plugin binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ddb_misc_cui_GTK3
           path: build/ddb_misc_cui_GTK3.so
@@ -64,6 +69,9 @@ jobs:
     name: create Release with the plugin binary
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       # gh's --verify-tag / notes extraction shell out to git, which needs a
       # repository: without a checkout the job fails with "not a git
@@ -73,13 +81,13 @@ jobs:
       # annotated tag object never arrives, git tag -l falls back to the
       # commit message, and the patchnotes-heading guard correctly refuses
       # to publish it.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Download plugin binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ddb_misc_cui_GTK3
 
