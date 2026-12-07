@@ -10,10 +10,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: build + test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     # The plugin builds against the DeaDBeeF plugin API headers, which live in
     # /usr/include/deadbeef/ (where CMakeLists.txt expects them). That header
     # set ships in RPM Fusion's deadbeef-devel, the same package used on the
@@ -38,7 +43,7 @@ jobs:
             gtk3-devel \
             deadbeef-devel
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Full history: the lockstep gate below walks the pushed commits.
           fetch-depth: 0
