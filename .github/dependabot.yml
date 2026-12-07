@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Actions only; application and runtime dependencies remain manually managed.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    groups:
+      actions-minor-patch:
+        update-types:
+          - minor
+          - patch
